@@ -24,7 +24,7 @@ A modern chat interface for AgentOS built with Next.js, Tailwind CSS, and TypeSc
 
 ### Prerequisites
 
-Before setting up Agent UI, you need a running AgentOS instance. If you haven't created one yet, check out our [Creating Your First OS](/agent-os/creating-your-first-os) guide.
+Before setting up Agent UI, you need a running AgentOS instance. If you haven't created one yet, check out our [AgentOS demo](https://docs.agno.com/agent-os/usage/demo) guide.
 
 > **Note**: Agent UI connects to AgentOS instances through the Agno platform. Make sure your AgentOS is running before attempting to connect.
 
@@ -63,7 +63,7 @@ pnpm dev
 
 Agent UI connects directly to your AgentOS instance, allowing you to interact with your agents through a modern chat interface.
 
-> **Prerequisites**: You need a running AgentOS instance before you can connect Agent UI to it. If you haven't created one yet, check out our [Creating Your First OS](https://docs.agno.com/agent-os/creating-your-first-os) guide.
+> **Prerequisites**: You need a running AgentOS instance before you can connect Agent UI to it. If you haven't created one yet, check out our [AgentOS demo](https://docs.agno.com/agent-os/usage/demo) guide.
 
 ## Step-by-Step Connection Process
 
