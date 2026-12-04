@@ -12,9 +12,11 @@ import { useStore } from '@/store'
 import { useQueryState } from 'nuqs'
 import Icon from '@/components/ui/icon'
 import { useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import useChatActions from '@/hooks/useChatActions'
 
 export function EntitySelector() {
+  const { t } = useTranslation()
   const { mode, agents, teams, setMessages, setSelectedModel } = useStore()
 
   const { focusChatInput } = useChatActions()
@@ -30,7 +32,8 @@ export function EntitySelector() {
 
   const currentEntities = mode === 'team' ? teams : agents
   const currentValue = mode === 'team' ? teamId : agentId
-  const placeholder = mode === 'team' ? 'Select Team' : 'Select Agent'
+  const placeholder =
+    mode === 'team' ? t('sidebar.selectTeam') : t('sidebar.selectAgent')
 
   useEffect(() => {
     if (currentValue && currentEntities.length > 0) {
@@ -74,7 +77,11 @@ export function EntitySelector() {
     return (
       <Select disabled>
         <SelectTrigger className="h-9 w-full rounded-xl border border-primary/15 bg-primaryAccent text-xs font-medium uppercase opacity-50">
-          <SelectValue placeholder={`No ${mode}s Available`} />
+          <SelectValue
+            placeholder={
+              mode === 'team' ? t('sidebar.noTeams') : t('sidebar.noAgents')
+            }
+          />
         </SelectTrigger>
       </Select>
     )

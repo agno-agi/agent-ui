@@ -2,6 +2,7 @@ import { useCallback } from 'react'
 import { getSessionAPI, getAllSessionsAPI } from '@/api/os'
 import { useStore } from '../store'
 import { toast } from 'sonner'
+import { useTranslation } from 'react-i18next'
 import { ChatMessage, ToolCall, ReasoningMessage, ChatEntry } from '@/types/os'
 import { getJsonMarkdown } from '@/lib/utils'
 
@@ -25,6 +26,7 @@ interface LoaderArgs {
 }
 
 const useSessionLoader = () => {
+  const { t } = useTranslation()
   const setMessages = useStore((state) => state.setMessages)
   const selectedEndpoint = useStore((state) => state.selectedEndpoint)
   const authToken = useStore((state) => state.authToken)
@@ -48,13 +50,13 @@ const useSessionLoader = () => {
         )
         setSessionsData(sessions.data ?? [])
       } catch {
-        toast.error('Error loading sessions')
+        toast.error(t('errors.loadingSessions'))
         setSessionsData([])
       } finally {
         setIsSessionsLoading(false)
       }
     },
-    [selectedEndpoint, authToken, setSessionsData, setIsSessionsLoading]
+    [selectedEndpoint, authToken, setSessionsData, setIsSessionsLoading, t]
   )
 
   const getSession = useCallback(

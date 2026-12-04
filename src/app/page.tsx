@@ -8,7 +8,13 @@ export default function Home() {
   const hasEnvToken = !!process.env.NEXT_PUBLIC_OS_SECURITY_KEY
   const envToken = process.env.NEXT_PUBLIC_OS_SECURITY_KEY || ''
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Suspense
+      fallback={
+        <div className="flex h-screen items-center justify-center bg-background">
+          <span className="size-5 animate-spin rounded-full border-2 border-primary/25 border-t-primary" />
+        </div>
+      }
+    >
       <div className="flex h-screen bg-background/80">
         <Sidebar hasEnvToken={hasEnvToken} envToken={envToken} />
         <ChatArea />

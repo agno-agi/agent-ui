@@ -1,5 +1,6 @@
 import { useCallback } from 'react'
 import { toast } from 'sonner'
+import { useTranslation } from 'react-i18next'
 
 import { useStore } from '../store'
 
@@ -8,6 +9,7 @@ import { getAgentsAPI, getStatusAPI, getTeamsAPI } from '@/api/os'
 import { useQueryState } from 'nuqs'
 
 const useChatActions = () => {
+  const { t } = useTranslation()
   const { chatInputRef } = useStore()
   const selectedEndpoint = useStore((state) => state.selectedEndpoint)
   const authToken = useStore((state) => state.authToken)
@@ -37,20 +39,20 @@ const useChatActions = () => {
       const agents = await getAgentsAPI(selectedEndpoint, authToken)
       return agents
     } catch {
-      toast.error('Error fetching agents')
+      toast.error(t('errors.fetchAgents'))
       return []
     }
-  }, [selectedEndpoint, authToken])
+  }, [selectedEndpoint, authToken, t])
 
   const getTeams = useCallback(async () => {
     try {
       const teams = await getTeamsAPI(selectedEndpoint, authToken)
       return teams
     } catch {
-      toast.error('Error fetching teams')
+      toast.error(t('errors.fetchTeams'))
       return []
     }
-  }, [selectedEndpoint, authToken])
+  }, [selectedEndpoint, authToken, t])
 
   const clearChat = useCallback(() => {
     setMessages([])

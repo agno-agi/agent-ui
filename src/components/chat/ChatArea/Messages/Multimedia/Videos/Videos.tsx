@@ -1,6 +1,7 @@
 'use client'
 
 import { memo } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { toast } from 'sonner'
 
@@ -8,11 +9,12 @@ import { type VideoData } from '@/types/os'
 import Icon from '@/components/ui/icon'
 
 const VideoItem = memo(({ video }: { video: VideoData }) => {
+  const { t } = useTranslation()
   const videoUrl = video.url
 
   const handleDownload = async () => {
     try {
-      toast.loading('Downloading video...')
+      toast.loading(t('chat.downloadingVideo'))
       const response = await fetch(videoUrl)
       if (!response.ok) throw new Error('Network response was not ok')
 
@@ -31,10 +33,10 @@ const VideoItem = memo(({ video }: { video: VideoData }) => {
       window.URL.revokeObjectURL(url)
       document.body.removeChild(a)
       toast.dismiss()
-      toast.success('Video downloaded successfully')
+      toast.success(t('chat.videoDownloaded'))
     } catch {
       toast.dismiss()
-      toast.error('Failed to download video')
+      toast.error(t('chat.videoDownloadFailed'))
     }
   }
 
@@ -55,7 +57,7 @@ const VideoItem = memo(({ video }: { video: VideoData }) => {
           type="button"
           onClick={handleDownload}
           className="absolute right-2 top-2 flex items-center justify-center rounded-sm bg-secondary/80 p-1.5 opacity-0 transition-opacity duration-200 hover:bg-secondary group-hover:opacity-100"
-          aria-label="Download GIF"
+          aria-label={t('chat.downloadGif')}
         >
           <Icon type="download" size="xs" />
         </button>

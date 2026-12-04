@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 import { useStore } from '@/store'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useState, useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import Icon from '@/components/ui/icon'
 
 const AuthToken = ({
@@ -12,6 +13,7 @@ const AuthToken = ({
   hasEnvToken?: boolean
   envToken?: string
 }) => {
+  const { t } = useTranslation()
   const { authToken, setAuthToken } = useStore()
   const [isEditing, setIsEditing] = useState(false)
   const [tokenValue, setTokenValue] = useState('')
@@ -57,12 +59,12 @@ const AuthToken = ({
 
   const displayValue = authToken
     ? `${'*'.repeat(Math.min(authToken.length, 20))}${authToken.length > 20 ? '...' : ''}`
-    : 'NO TOKEN SET'
+    : t('sidebar.noToken')
 
   return (
     <div className="flex flex-col items-start gap-2">
       <div className="text-xs font-medium uppercase text-primary">
-        Auth Token
+        {t('sidebar.authToken')}
       </div>
       {isEditing ? (
         <div className="flex w-full items-center gap-1">
@@ -71,7 +73,7 @@ const AuthToken = ({
             value={tokenValue}
             onChange={(e) => setTokenValue(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Enter authentication token..."
+            placeholder={t('sidebar.enterToken')}
             className="flex h-9 w-full items-center text-ellipsis rounded-xl border border-primary/15 bg-accent p-3 text-xs font-medium text-muted placeholder:text-muted/50"
             autoFocus
           />
@@ -104,7 +106,7 @@ const AuthToken = ({
                   transition={{ duration: 0.2 }}
                 >
                   <p className="flex items-center gap-2 whitespace-nowrap text-xs font-medium text-primary">
-                    <Icon type="edit" size="xxs" /> EDIT TOKEN
+                    <Icon type="edit" size="xxs" /> {t('sidebar.editToken')}
                   </p>
                 </motion.div>
               ) : (
@@ -117,7 +119,7 @@ const AuthToken = ({
                   transition={{ duration: 0.2 }}
                 >
                   <p className="text-xs font-medium text-muted">
-                    {isMounted ? displayValue : 'NO TOKEN SET'}
+                    {isMounted ? displayValue : t('sidebar.noToken')}
                   </p>
                 </motion.div>
               )}
@@ -129,7 +131,7 @@ const AuthToken = ({
               size="icon"
               onClick={handleClear}
               className="hover:cursor-pointer hover:bg-transparent"
-              title="Clear token"
+              title={t('sidebar.clearToken')}
             >
               <Icon type="x" size="xs" />
             </Button>

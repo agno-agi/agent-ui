@@ -5,6 +5,7 @@ import { motion, Variants } from 'framer-motion'
 import Icon from '@/components/ui/icon'
 import { IconType } from '@/components/ui/icon/types'
 import React, { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 const EXTERNAL_LINKS = {
   documentation: 'https://agno.link/agent-ui',
@@ -61,6 +62,7 @@ const ActionButton = ({ href, variant, text }: ActionButtonProps) => {
 }
 
 const ChatBlankState = () => {
+  const { t } = useTranslation()
   const [hoveredIcon, setHoveredIcon] = useState<string | null>(null)
 
   // Animation variants for the icon
@@ -107,7 +109,7 @@ const ChatBlankState = () => {
   return (
     <section
       className="flex flex-col items-center text-center font-geist"
-      aria-label="Welcome message"
+      aria-label={t('chat.welcomeAria')}
     >
       <div className="flex max-w-3xl flex-col gap-y-8">
         <motion.h1
@@ -118,7 +120,7 @@ const ChatBlankState = () => {
         >
           <div className="flex items-center justify-center gap-x-2 whitespace-nowrap font-medium">
             <span className="flex items-center font-[600]">
-              This is an open-source
+              {t('chat.openSource')}
             </span>
             <span className="inline-flex translate-y-[10px] scale-125 items-center transition-transform duration-200 hover:rotate-6">
               <Link
@@ -131,7 +133,7 @@ const ChatBlankState = () => {
               </Link>
             </span>
             <span className="flex items-center font-[600]">
-              Agent UI, built with
+              {t('chat.agentUI')}
             </span>
             <span className="inline-flex translate-y-[5px] scale-125 items-center">
               <div className="relative ml-2 h-[40px] w-[90px]">
@@ -172,7 +174,7 @@ const ChatBlankState = () => {
               </div>
             </span>
           </div>
-          <p>For the full experience, visit the AgentOS</p>
+          <p>{t('chat.fullExperience')}</p>
         </motion.h1>
         <motion.div
           initial={{ opacity: 0, y: 10 }}
@@ -183,9 +185,12 @@ const ChatBlankState = () => {
           <ActionButton
             href={EXTERNAL_LINKS.documentation}
             variant="primary"
-            text="GO TO DOCS"
+            text={t('chat.goToDocs')}
           />
-          <ActionButton href={EXTERNAL_LINKS.agenOS} text="VISIT AGENTOS" />
+          <ActionButton
+            href={EXTERNAL_LINKS.agenOS}
+            text={t('chat.visitAgentOS')}
+          />
         </motion.div>
       </div>
     </section>

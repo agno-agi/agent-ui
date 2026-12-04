@@ -1,5 +1,6 @@
 import { toast } from 'sonner'
 
+import i18n from '@/i18n'
 import { APIRoutes } from './routes'
 
 import { AgentDetails, Sessions, TeamDetails } from '@/types/os'
@@ -28,13 +29,17 @@ export const getAgentsAPI = async (
       headers: createHeaders(authToken)
     })
     if (!response.ok) {
-      toast.error(`Failed to fetch  agents: ${response.statusText}`)
+      toast.error(
+        i18n.t('errors.fetchAgentsStatus', {
+          status: response.statusText
+        })
+      )
       return []
     }
     const data = await response.json()
     return data
   } catch {
-    toast.error('Error fetching  agents')
+    toast.error(i18n.t('errors.fetchAgents'))
     return []
   }
 }
@@ -135,14 +140,18 @@ export const getTeamsAPI = async (
       headers: createHeaders(authToken)
     })
     if (!response.ok) {
-      toast.error(`Failed to fetch  teams: ${response.statusText}`)
+      toast.error(
+        i18n.t('errors.fetchTeamsStatus', {
+          status: response.statusText
+        })
+      )
       return []
     }
     const data = await response.json()
 
     return data
   } catch {
-    toast.error('Error fetching  teams')
+    toast.error(i18n.t('errors.fetchTeams'))
     return []
   }
 }

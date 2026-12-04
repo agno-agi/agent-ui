@@ -6,6 +6,7 @@ import Videos from './Multimedia/Videos'
 import Images from './Multimedia/Images'
 import Audios from './Multimedia/Audios'
 import { memo } from 'react'
+import { useTranslation } from 'react-i18next'
 import AgentThinkingLoader from './AgentThinkingLoader'
 
 interface MessageProps {
@@ -13,16 +14,17 @@ interface MessageProps {
 }
 
 const AgentMessage = ({ message }: MessageProps) => {
+  const { t } = useTranslation()
   const { streamingErrorMessage } = useStore()
   let messageContent
   if (message.streamingError) {
     messageContent = (
       <p className="text-destructive">
-        Oops! Something went wrong while streaming.{' '}
+        {t('chat.streamingError')}{' '}
         {streamingErrorMessage ? (
           <>{streamingErrorMessage}</>
         ) : (
-          'Please try refreshing the page or try again later.'
+          t('chat.tryRefresh')
         )}
       </p>
     )

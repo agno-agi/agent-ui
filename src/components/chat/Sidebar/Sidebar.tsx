@@ -6,7 +6,9 @@ import useChatActions from '@/hooks/useChatActions'
 import { useStore } from '@/store'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useState, useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import Icon from '@/components/ui/icon'
+import { LanguageToggle } from '@/components/i18n/LanguageToggle'
 import { getProviderIcon } from '@/lib/modelProvider'
 import Sessions from './Sessions'
 import AuthToken from './AuthToken'
@@ -16,13 +18,20 @@ import { useQueryState } from 'nuqs'
 import { truncateText } from '@/lib/utils'
 import { Skeleton } from '@/components/ui/skeleton'
 
-const ENDPOINT_PLACEHOLDER = 'NO ENDPOINT ADDED'
-const SidebarHeader = () => (
-  <div className="flex items-center gap-2">
-    <Icon type="agno" size="xs" />
-    <span className="text-xs font-medium uppercase text-white">Agent UI</span>
-  </div>
-)
+const SidebarHeader = () => {
+  const { t } = useTranslation()
+  return (
+    <div className="flex items-center gap-2">
+      <Icon type="agno" size="xs" />
+      <span className="text-xs font-medium uppercase text-white">
+        {t('sidebar.agentUI')}
+      </span>
+      <div className="ml-auto mr-6">
+        <LanguageToggle compact />
+      </div>
+    </div>
+  )
+}
 
 const NewChatButton = ({
   disabled,
@@ -30,17 +39,20 @@ const NewChatButton = ({
 }: {
   disabled: boolean
   onClick: () => void
-}) => (
-  <Button
-    onClick={onClick}
-    disabled={disabled}
-    size="lg"
-    className="h-9 w-full rounded-xl bg-primary text-xs font-medium text-background hover:bg-primary/80"
-  >
-    <Icon type="plus-icon" size="xs" className="text-background" />
-    <span className="uppercase">New Chat</span>
-  </Button>
-)
+}) => {
+  const { t } = useTranslation()
+  return (
+    <Button
+      onClick={onClick}
+      disabled={disabled}
+      size="lg"
+      className="h-9 w-full rounded-xl bg-primary text-xs font-medium text-background hover:bg-primary/80"
+    >
+      <Icon type="plus-icon" size="xs" className="text-background" />
+      <span className="uppercase">{t('sidebar.newChat')}</span>
+    </Button>
+  )
+}
 
 const ModelDisplay = ({ model }: { model: string }) => (
   <div className="flex h-9 w-full items-center gap-3 rounded-xl border border-primary/15 bg-accent p-3 text-xs font-medium uppercase text-muted">
@@ -53,6 +65,7 @@ const ModelDisplay = ({ model }: { model: string }) => (
 )
 
 const Endpoint = () => {
+  const { t } = useTranslation()
   const {
     selectedEndpoint,
     isEndpointActive,
@@ -80,7 +93,7 @@ const Endpoint = () => {
 
   const handleSave = async () => {
     if (!isValidUrl(endpointValue)) {
-      toast.error('Please enter a valid URL')
+      toast.error(t('sidebar.validUrl'))
       return
     }
     const cleanEndpoint = endpointValue.replace(/\/$/, '').trim()
@@ -116,7 +129,9 @@ const Endpoint = () => {
 
   return (
     <div className="flex flex-col items-start gap-2">
-      <div className="text-xs font-medium uppercase text-primary">AgentOS</div>
+      <div className="text-xs font-medium uppercase text-primary">
+        {t('sidebar.agentOS')}
+      </div>
       {isEditing ? (
         <div className="flex w-full items-center gap-1">
           <input
@@ -156,7 +171,7 @@ const Endpoint = () => {
                   transition={{ duration: 0.2 }}
                 >
                   <p className="flex items-center gap-2 whitespace-nowrap text-xs font-medium text-primary">
-                    <Icon type="edit" size="xxs" /> EDIT AGENTOS
+                    <Icon type="edit" size="xxs" /> {t('sidebar.editAgentOS')}
                   </p>
                 </motion.div>
               ) : (
@@ -171,7 +186,7 @@ const Endpoint = () => {
                   <p className="text-xs font-medium text-muted">
                     {isMounted
                       ? truncateText(selectedEndpoint, 21) ||
-                        ENDPOINT_PLACEHOLDER
+                        t('sidebar.noEndpoint')
                       : 'http://localhost:7777'}
                   </p>
                   <div
@@ -208,6 +223,7 @@ const Sidebar = ({
   hasEnvToken?: boolean
   envToken?: string
 }) => {
+  const { t } = useTranslation()
   const [isCollapsed, setIsCollapsed] = useState(false)
   const { clearChat, focusChatInput, initialize } = useChatActions()
   const {
@@ -244,7 +260,9 @@ const Sidebar = ({
       <motion.button
         onClick={() => setIsCollapsed(!isCollapsed)}
         className="absolute right-2 top-2 z-10 p-1"
-        aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        aria-label={
+          isCollapsed ? t('sidebar.expand') : t('sidebar.collapse')
+        }
         type="button"
         whileTap={{ scale: 0.95 }}
       >
@@ -281,7 +299,7 @@ const Sidebar = ({
                   transition={{ duration: 0.5, ease: 'easeInOut' }}
                 >
                   <div className="text-xs font-medium uppercase text-primary">
-                    Mode
+                    {t('sidebar.mode')}
                   </div>
                   {isEndpointLoading ? (
                     <div className="flex w-full flex-col gap-2">

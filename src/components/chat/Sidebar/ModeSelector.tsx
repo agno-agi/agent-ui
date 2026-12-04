@@ -10,9 +10,11 @@ import {
 } from '@/components/ui/select'
 import { useStore } from '@/store'
 import { useQueryState } from 'nuqs'
+import { useTranslation } from 'react-i18next'
 import useChatActions from '@/hooks/useChatActions'
 
 export function ModeSelector() {
+  const { t } = useTranslation()
   const { mode, setMode, setMessages, setSelectedModel } = useStore()
   const { clearChat } = useChatActions()
   const [, setAgentId] = useQueryState('agent')
@@ -44,11 +46,15 @@ export function ModeSelector() {
         </SelectTrigger>
         <SelectContent className="border-none bg-primaryAccent font-dmmono shadow-lg">
           <SelectItem value="agent" className="cursor-pointer">
-            <div className="text-xs font-medium uppercase">Agent</div>
+            <div className="text-xs font-medium uppercase">
+              {t('sidebar.agent')}
+            </div>
           </SelectItem>
 
           <SelectItem value="team" className="cursor-pointer">
-            <div className="text-xs font-medium uppercase">Team</div>
+            <div className="text-xs font-medium uppercase">
+              {t('sidebar.team')}
+            </div>
           </SelectItem>
         </SelectContent>
       </Select>
