@@ -14,6 +14,7 @@ import React, { type FC } from 'react'
 
 import Icon from '@/components/ui/icon'
 import ChatBlankState from './ChatBlankState'
+import { useTranslation } from 'react-i18next'
 
 interface MessageListProps {
   messages: ChatMessage[]
@@ -60,6 +61,7 @@ const References: FC<ReferenceProps> = ({ references }) => (
 )
 
 const AgentMessageWrapper = ({ message }: MessageWrapperProps) => {
+  const { t } = useTranslation()
   return (
     <div className="flex flex-col gap-y-9">
       {message.extra_data?.reasoning_steps &&
@@ -67,13 +69,13 @@ const AgentMessageWrapper = ({ message }: MessageWrapperProps) => {
           <div className="flex items-start gap-4">
             <Tooltip
               delayDuration={0}
-              content={<p className="text-accent">Reasoning</p>}
+              content={<p className="text-accent">{t('chat.reasoning')}</p>}
               side="top"
             >
               <Icon type="reasoning" size="sm" />
             </Tooltip>
             <div className="flex flex-col gap-3">
-              <p className="text-xs uppercase">Reasoning</p>
+              <p className="text-xs uppercase">{t('chat.reasoning')}</p>
               <Reasonings reasoning={message.extra_data.reasoning_steps} />
             </div>
           </div>
@@ -83,7 +85,7 @@ const AgentMessageWrapper = ({ message }: MessageWrapperProps) => {
           <div className="flex items-start gap-4">
             <Tooltip
               delayDuration={0}
-              content={<p className="text-accent">References</p>}
+              content={<p className="text-accent">{t('chat.references')}</p>}
               side="top"
             >
               <Icon type="references" size="sm" />
@@ -97,7 +99,7 @@ const AgentMessageWrapper = ({ message }: MessageWrapperProps) => {
         <div className="flex items-start gap-3">
           <Tooltip
             delayDuration={0}
-            content={<p className="text-accent">Tool Calls</p>}
+            content={<p className="text-accent">{t('chat.toolCalls')}</p>}
             side="top"
           >
             <Icon
@@ -125,14 +127,17 @@ const AgentMessageWrapper = ({ message }: MessageWrapperProps) => {
     </div>
   )
 }
-const Reasoning: FC<ReasoningStepProps> = ({ index, stepTitle }) => (
-  <div className="flex items-center gap-2 text-secondary">
-    <div className="flex h-[20px] items-center rounded-md bg-background-secondary p-2">
-      <p className="text-xs">STEP {index + 1}</p>
+const Reasoning: FC<ReasoningStepProps> = ({ index, stepTitle }) => {
+  const { t } = useTranslation()
+  return (
+    <div className="flex items-center gap-2 text-secondary">
+      <div className="flex h-[20px] items-center rounded-md bg-background-secondary p-2">
+        <p className="text-xs">{t('chat.step', { number: index + 1 })}</p>
+      </div>
+      <p className="text-xs">{stepTitle}</p>
     </div>
-    <p className="text-xs">{stepTitle}</p>
-  </div>
-)
+  )
+}
 const Reasonings: FC<ReasoningProps> = ({ reasoning }) => (
   <div className="flex flex-col items-start justify-center gap-2">
     {reasoning.map((title, index) => (

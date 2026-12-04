@@ -1,5 +1,6 @@
 import { RunResponseContent } from '@/types/os'
 import { useCallback } from 'react'
+import { useTranslation } from 'react-i18next'
 
 /**
  * Processes a single JSON chunk by passing it to the provided callback.
@@ -176,6 +177,7 @@ function parseBuffer(
  * @returns An object containing the streamResponse function.
  */
 export default function useAIResponseStream() {
+  const { t } = useTranslation()
   const streamResponse = useCallback(
     async (options: {
       apiUrl: string
@@ -218,7 +220,7 @@ export default function useAIResponseStream() {
           throw errorData
         }
         if (!response.body) {
-          throw new Error('No response body')
+          throw new Error(t('chat.noResponseBody'))
         }
 
         const reader = response.body.getReader()
@@ -249,7 +251,7 @@ export default function useAIResponseStream() {
         }
       }
     },
-    []
+    [t]
   )
 
   return { streamResponse }

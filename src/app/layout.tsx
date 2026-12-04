@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { DM_Mono, Geist } from 'next/font/google'
 import { NuqsAdapter } from 'nuqs/adapters/next/app'
+import { I18nProvider } from '@/components/i18n/I18nProvider'
 import { Toaster } from '@/components/ui/sonner'
 import './globals.css'
 const geistSans = Geist({
@@ -29,7 +30,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${dmMono.variable} antialiased`}>
-        <NuqsAdapter>{children}</NuqsAdapter>
+        <I18nProvider>
+          <NuqsAdapter>{children}</NuqsAdapter>
+        </I18nProvider>
         <Toaster />
       </body>
     </html>

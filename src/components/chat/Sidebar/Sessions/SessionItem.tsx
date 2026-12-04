@@ -7,6 +7,7 @@ import { useStore } from '@/store'
 import { toast } from 'sonner'
 import Icon from '@/components/ui/icon'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import DeleteSessionModal from './DeleteSessionModal'
 import useChatActions from '@/hooks/useChatActions'
 import { truncateText, cn } from '@/lib/utils'
@@ -23,6 +24,7 @@ const SessionItem = ({
   currentSessionId,
   onSessionClick
 }: SessionItemProps) => {
+  const { t } = useTranslation()
   const [agentId] = useQueryState('agent')
   const [teamId] = useQueryState('team')
   const [dbId] = useQueryState('db_id')
@@ -68,16 +70,22 @@ const SessionItem = ({
           setSessionId(null)
           clearChat()
         }
-        toast.success('Session deleted')
+        toast.success(t('sessions.deleted'))
       } else {
         const errorMsg = await response?.text()
         toast.error(
-          `Failed to delete session: ${response?.statusText || 'Unknown error'} ${errorMsg || ''}`
+          t('sessions.deleteFailed', {
+            status: response?.statusText || t('sessions.unknownError'),
+            message: errorMsg || ''
+          })
         )
       }
     } catch (error) {
       toast.error(
-        `Failed to delete session: ${error instanceof Error ? error.message : String(error)}`
+        t('sessions.deleteFailedReason', {
+          message:
+            error instanceof Error ? error.message : String(error)
+        })
       )
     } finally {
       setIsDeleteModalOpen(false)

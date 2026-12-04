@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import Image from 'next/image'
 import Link from 'next/link'
@@ -149,6 +150,7 @@ const Heading6 = ({ className, ...props }: HeadingProps) => (
 )
 
 const Img = ({ src, alt }: ImgProps) => {
+  const { t } = useTranslation()
   const [error, setError] = useState(false)
 
   if (!src) return null
@@ -157,7 +159,9 @@ const Img = ({ src, alt }: ImgProps) => {
     <div className="w-full max-w-xl">
       {error ? (
         <div className="flex h-40 flex-col items-center justify-center gap-2 rounded-md bg-secondary/50 text-muted">
-          <Paragraph className="text-primary">Image unavailable</Paragraph>
+          <Paragraph className="text-primary">
+            {t('chat.imageUnavailable')}
+          </Paragraph>
           <Link
             href={src}
             target="_blank"
@@ -171,7 +175,7 @@ const Img = ({ src, alt }: ImgProps) => {
           src={src}
           width={96}
           height={56}
-          alt={alt ?? 'Rendered image'}
+          alt={alt ?? t('chat.renderedImage')}
           className="size-full rounded-md object-cover"
           onError={() => setError(true)}
           unoptimized

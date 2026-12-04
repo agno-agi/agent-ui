@@ -1,4 +1,5 @@
 import { useCallback } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { APIRoutes } from '@/api/routes'
 
@@ -12,6 +13,7 @@ import { useQueryState } from 'nuqs'
 import { getJsonMarkdown } from '@/lib/utils'
 
 const useAIChatStreamHandler = () => {
+  const { t } = useTranslation()
   const setMessages = useStore((state) => state.setMessages)
   const { addMessage, focusChatInput } = useChatActions()
   const [agentId] = useQueryState('agent')
@@ -155,7 +157,7 @@ const useAIChatStreamHandler = () => {
 
         if (!RunUrl) {
           updateMessagesWithErrorState()
-          setStreamingErrorMessage('Please select an agent or team first.')
+          setStreamingErrorMessage(t('chat.selectAgentFirst'))
           setIsStreaming(false)
           return
         }
@@ -331,8 +333,8 @@ const useAIChatStreamHandler = () => {
               const errorContent =
                 (chunk.content as string) ||
                 (chunk.event === RunEvent.TeamRunCancelled
-                  ? 'Run cancelled'
-                  : 'Error during run')
+                  ? t('chat.runCancelled')
+                  : t('chat.runError'))
               setStreamingErrorMessage(errorContent)
               if (newSessionId) {
                 setSessionsData(
@@ -365,7 +367,7 @@ const useAIChatStreamHandler = () => {
                       try {
                         updatedContent = JSON.stringify(chunk.content)
                       } catch {
-                        updatedContent = 'Error parsing response'
+                        updatedContent = t('chat.parseError')
                       }
                     }
                     return {
@@ -443,7 +445,8 @@ const useAIChatStreamHandler = () => {
       setSessionsData,
       sessionId,
       setSessionId,
-      processChunkToolCalls
+      processChunkToolCalls,
+      t
     ]
   )
 
