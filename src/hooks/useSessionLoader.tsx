@@ -2,19 +2,26 @@ import { useCallback } from 'react'
 import { getSessionAPI, getAllSessionsAPI } from '@/api/os'
 import { useStore } from '../store'
 import { toast } from 'sonner'
-import { ChatMessage, ToolCall, ReasoningMessage, ChatEntry } from '@/types/os'
+import { ChatMessage, ToolCall, ReasoningMessage, SessionRun } from '@/types/os'
 import { getJsonMarkdown } from '@/lib/utils'
 
-interface SessionResponse {
-  session_id: string
-  agent_id: string
-  user_id: string | null
-  runs?: ChatEntry[]
-  memory: {
-    runs?: ChatEntry[]
-    chats?: ChatEntry[]
+const getRunTimestamp = (createdAt: SessionRun['created_at']) => {
+  const timestamp =
+    typeof createdAt === 'string' ? Date.parse(createdAt) / 1000 : createdAt
+  return typeof timestamp === 'number' && Number.isFinite(timestamp)
+    ? timestamp
+    : Infinity
+}
+
+const formatRunContent = (content: unknown) => {
+  if (Array.isArray(content)) {
+    return content
+      .filter((item) => item?.type === 'text')
+      .map((item) => item.text)
+      .join(' ')
   }
-  agent_data: Record<string, unknown>
+  if (typeof content === 'string') return content
+  return content == null ? '' : getJsonMarkdown(content)
 }
 
 interface LoaderArgs {
@@ -73,92 +80,76 @@ const useSessionLoader = () => {
         return
 
       try {
-        const response: SessionResponse = await getSessionAPI(
+        const response = await getSessionAPI(
           selectedEndpoint,
           entityType,
           sessionId,
           dbId,
           authToken
         )
-        if (response) {
-          if (Array.isArray(response)) {
-            const messagesFor = response.flatMap((run) => {
-              const filteredMessages: ChatMessage[] = []
+        if (!Array.isArray(response)) return
 
-              if (run) {
-                filteredMessages.push({
-                  role: 'user',
-                  content: run.run_input ?? '',
-                  created_at: run.created_at
-                })
-              }
+        const runs = response.filter((run): run is SessionRun => run != null)
+        // Member runs are internal to the delegation tool call.
+        const visibleRuns =
+          entityType === 'team'
+            ? runs
+                .filter((run) => !run.parent_run_id)
+                .sort(
+                  (a, b) =>
+                    getRunTimestamp(a.created_at) -
+                    getRunTimestamp(b.created_at)
+                )
+            : runs
 
-              if (run) {
-                const toolCalls = [
-                  ...(run.tools ?? []),
-                  ...(run.extra_data?.reasoning_messages ?? []).reduce(
-                    (acc: ToolCall[], msg: ReasoningMessage) => {
-                      if (msg.role === 'tool') {
-                        acc.push({
-                          role: msg.role,
-                          content: msg.content,
-                          tool_call_id: msg.tool_call_id ?? '',
-                          tool_name: msg.tool_name ?? '',
-                          tool_args: msg.tool_args ?? {},
-                          tool_call_error: msg.tool_call_error ?? false,
-                          metrics: msg.metrics ?? { time: 0 },
-                          created_at:
-                            msg.created_at ?? Math.floor(Date.now() / 1000)
-                        })
-                      }
-                      return acc
-                    },
-                    []
-                  )
-                ]
+        const messagesFor = visibleRuns.flatMap<ChatMessage>((run) => {
+          const timestamp = getRunTimestamp(run.created_at)
+          const createdAt = Number.isFinite(timestamp) ? timestamp : 0
 
-                filteredMessages.push({
-                  role: 'agent',
-                  content: (run.content as string) ?? '',
-                  tool_calls: toolCalls.length > 0 ? toolCalls : undefined,
-                  extra_data: run.extra_data,
-                  images: run.images,
-                  videos: run.videos,
-                  audio: run.audio,
-                  response_audio: run.response_audio,
-                  created_at: run.created_at
-                })
-              }
-              return filteredMessages
-            })
-
-            const processedMessages = messagesFor.map(
-              (message: ChatMessage) => {
-                if (Array.isArray(message.content)) {
-                  const textContent = message.content
-                    .filter((item: { type: string }) => item.type === 'text')
-                    .map((item) => item.text)
-                    .join(' ')
-
-                  return {
-                    ...message,
-                    content: textContent
-                  }
+          const toolCalls = [
+            ...(run.tools ?? []),
+            ...(run.extra_data?.reasoning_messages ?? []).reduce(
+              (acc: ToolCall[], msg: ReasoningMessage) => {
+                if (msg.role === 'tool') {
+                  acc.push({
+                    role: msg.role,
+                    content: msg.content,
+                    tool_call_id: msg.tool_call_id ?? '',
+                    tool_name: msg.tool_name ?? '',
+                    tool_args: msg.tool_args ?? {},
+                    tool_call_error: msg.tool_call_error ?? false,
+                    metrics: msg.metrics ?? { time: 0 },
+                    created_at: msg.created_at ?? Math.floor(Date.now() / 1000)
+                  })
                 }
-                if (typeof message.content !== 'string') {
-                  return {
-                    ...message,
-                    content: getJsonMarkdown(message.content)
-                  }
-                }
-                return message
-              }
+                return acc
+              },
+              []
             )
+          ]
 
-            setMessages(processedMessages)
-            return processedMessages
-          }
-        }
+          return [
+            {
+              role: 'user',
+              content: formatRunContent(run.run_input),
+              created_at: createdAt
+            },
+            {
+              role: 'agent',
+              content: formatRunContent(run.content),
+              tool_calls: toolCalls.length > 0 ? toolCalls : undefined,
+              extra_data: run.extra_data,
+              images: run.images,
+              videos: run.videos,
+              audio: run.audio,
+              response_audio: run.response_audio,
+              created_at: createdAt
+            }
+          ]
+        })
+
+        setMessages(messagesFor)
+        return messagesFor
       } catch {
         return null
       }

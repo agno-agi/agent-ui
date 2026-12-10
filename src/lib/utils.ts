@@ -32,7 +32,7 @@ export const isValidUrl = (url: string): boolean => {
   }
 }
 
-export const getJsonMarkdown = (content: object = {}) => {
+export const getJsonMarkdown = (content: unknown = {}) => {
   let jsonBlock = ''
   try {
     jsonBlock = `\`\`\`json\n${JSON.stringify(content, null, 2)}\n\`\`\``

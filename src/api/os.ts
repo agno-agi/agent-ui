@@ -2,7 +2,7 @@ import { toast } from 'sonner'
 
 import { APIRoutes } from './routes'
 
-import { AgentDetails, Sessions, TeamDetails } from '@/types/os'
+import { AgentDetails, SessionRun, Sessions, TeamDetails } from '@/types/os'
 
 // Helper function to create headers with optional auth token
 const createHeaders = (authToken?: string): HeadersInit => {
@@ -86,7 +86,7 @@ export const getSessionAPI = async (
   sessionId: string,
   dbId?: string,
   authToken?: string
-) => {
+): Promise<(SessionRun | null)[]> => {
   // build query string
   const queryParams = new URLSearchParams({ type })
   if (dbId) queryParams.append('db_id', dbId)

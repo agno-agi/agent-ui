@@ -283,26 +283,14 @@ export interface Sessions extends SessionEntry {
   meta: Pagination
 }
 
-export interface ChatEntry {
-  message: {
-    role: 'user' | 'system' | 'tool' | 'assistant'
-    content: string
-    created_at: number
-  }
-  response: {
-    content: string
-    tools?: ToolCall[]
-    extra_data?: {
-      reasoning_steps?: ReasoningSteps[]
-      reasoning_messages?: ReasoningMessage[]
-      references?: ReferenceData[]
-    }
-    images?: ImageData[]
-    videos?: VideoData[]
-    audio?: AudioData[]
-    response_audio?: {
-      transcript?: string
-    }
-    created_at: number
-  }
+export interface SessionRun
+  extends Pick<
+    ChatMessage,
+    'extra_data' | 'images' | 'videos' | 'audio' | 'response_audio'
+  > {
+  parent_run_id?: string | null
+  run_input?: unknown
+  content?: unknown
+  tools?: ToolCall[] | null
+  created_at?: number | string | null
 }
