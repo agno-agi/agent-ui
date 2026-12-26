@@ -121,7 +121,7 @@ const HorizontalRule = ({ className, ...props }: HorizontalRuleProps) => (
   />
 )
 
-const InlineCode: FC<PreparedTextProps> = ({ children }) => {
+const InlineCode: FC<Pick<PreparedTextProps, 'children'>> = ({ children }) => {
   return (
     <code className="relative whitespace-pre-wrap rounded-sm bg-background-secondary/50 p-1">
       {children}
