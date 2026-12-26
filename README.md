@@ -120,3 +120,15 @@ Contributions are welcome! Please see [CONTRIBUTING.md](./CONTRIBUTING.md) for c
 ## License
 
 This project is licensed under the [MIT License](./LICENSE).
+
+## Charts in agent responses
+
+Agents can optionally return a fenced Markdown block with the language `chart`. The UI renders a responsive line or bar chart and provides a data table for keyboard and screen-reader users. This is a frontend-only convention; no API changes are required.
+
+```chart
+{"type":"bar","title":"Monthly totals","data":[{"label":"January","value":12},{"label":"February","value":18}]}
+```
+
+Use `type` (`line` or `bar`), a short `title`, and a list of `{ label, value }` objects with text labels and finite numeric values. Charts accept up to 120 points. Incomplete streaming responses, invalid JSON, unsupported chart types, and ordinary code blocks remain readable as code rather than interrupting the conversation.
+
+Run the focused regression tests on Node.js 22.18+ with `node --test tests/chart-data.test.mjs` after installing the dependencies.
