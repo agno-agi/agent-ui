@@ -6,10 +6,13 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export const truncateText = (text: string, limit: number) => {
-  if (text) {
-    return text.length > limit ? `${text.slice(0, limit)}..` : text
-  }
-  return ''
+  if (!text) return ''
+  if (text.length <= limit) return text
+
+  const codePoints = Array.from(text)
+  return codePoints.length > limit
+    ? `${codePoints.slice(0, limit).join('')}..`
+    : text
 }
 
 export const isValidUrl = (url: string): boolean => {
