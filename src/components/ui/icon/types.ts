@@ -27,6 +27,7 @@ export type IconType =
   | 'save'
   | 'x'
   | 'arrow-down'
+  | 'paperclip'
   | 'send'
   | 'download'
   | 'hammer'

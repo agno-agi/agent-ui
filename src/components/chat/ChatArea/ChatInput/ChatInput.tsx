@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { TextArea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
@@ -9,21 +9,35 @@ import { useQueryState } from 'nuqs'
 import Icon from '@/components/ui/icon'
 
 const ChatInput = () => {
-  const { chatInputRef } = useStore()
+  const { chatInputRef, selectedEndpoint, authToken, mode, isStreaming } =
+    useStore()
 
   const { handleStreamResponse } = useAIChatStreamHandler()
   const [selectedAgent] = useQueryState('agent')
   const [teamId] = useQueryState('team')
+  const [sessionId] = useQueryState('session')
   const [inputMessage, setInputMessage] = useState('')
-  const isStreaming = useStore((state) => state.isStreaming)
-  const handleSubmit = async () => {
-    if (!inputMessage.trim()) return
+  const [files, setFiles] = useState<File[]>([])
+  const fileInput = useRef<HTMLInputElement>(null)
+  const recipient = mode === 'team' ? teamId : selectedAgent
+  const canSend = !!recipient && !!inputMessage.trim() && !isStreaming
 
-    const currentMessage = inputMessage
+  // Never carry a pending upload into another account or conversation.
+  useEffect(() => {
+    setFiles([])
+  }, [selectedEndpoint, authToken, mode, recipient, sessionId])
+
+  const handleSubmit = async () => {
+    if (!canSend) return
+
+    const formData = new FormData()
+    formData.append('message', inputMessage)
+    files.forEach((file) => formData.append('files', file))
     setInputMessage('')
+    setFiles([])
 
     try {
-      await handleStreamResponse(currentMessage)
+      await handleStreamResponse(formData)
     } catch (error) {
       toast.error(
         `Error in handleSubmit: ${
@@ -34,7 +48,57 @@ const ChatInput = () => {
   }
 
   return (
-    <div className="relative mx-auto mb-1 flex w-full max-w-2xl items-end justify-center gap-x-2 font-geist">
+    <div className="relative mx-auto mb-1 flex w-full max-w-2xl flex-wrap items-end justify-center gap-2 font-geist">
+      {files.length > 0 && (
+        <ul
+          aria-label="Attachments"
+          className="flex max-h-24 w-full flex-wrap gap-2 overflow-y-auto"
+        >
+          {files.map((file, index) => (
+            <li
+              key={index}
+              className="flex max-w-full items-center gap-1 rounded-lg bg-primaryAccent pl-3 text-sm"
+            >
+              <span className="truncate" title={file.name}>
+                {file.name}
+              </span>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={`Remove ${file.name}`}
+                onClick={() =>
+                  setFiles((prev) => prev.filter((_, i) => i !== index))
+                }
+              >
+                <Icon type="x" size="xs" />
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <input
+        ref={fileInput}
+        type="file"
+        multiple
+        hidden
+        accept="image/*,audio/*,video/*"
+        onChange={(event) => {
+          const selected = Array.from(event.target.files ?? [])
+          setFiles((prev) => [...prev, ...selected])
+          event.target.value = ''
+        }}
+      />
+      <Button
+        variant="ghost"
+        size="icon"
+        className="rounded-xl bg-primaryAccent p-5"
+        aria-label="Attach files"
+        title="Attach images, audio or video"
+        disabled={!recipient || isStreaming}
+        onClick={() => fileInput.current?.click()}
+      >
+        <Icon type="paperclip" />
+      </Button>
       <TextArea
         placeholder={'Ask anything'}
         value={inputMessage}
@@ -50,15 +114,14 @@ const ChatInput = () => {
             handleSubmit()
           }
         }}
-        className="w-full border border-accent bg-primaryAccent px-4 text-sm text-primary focus:border-accent"
-        disabled={!(selectedAgent || teamId)}
+        className="min-w-0 flex-1 border border-accent bg-primaryAccent px-4 text-sm text-primary focus:border-accent"
+        disabled={!recipient}
         ref={chatInputRef}
       />
       <Button
         onClick={handleSubmit}
-        disabled={
-          !(selectedAgent || teamId) || !inputMessage.trim() || isStreaming
-        }
+        disabled={!canSend}
+        aria-label="Send message"
         size="icon"
         className="rounded-xl bg-primary p-5 text-primaryAccent"
       >
